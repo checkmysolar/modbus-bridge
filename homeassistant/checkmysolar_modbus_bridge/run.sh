@@ -52,8 +52,18 @@ else
 fi
 
 bridge_hostname="$(bashio::config 'bridge_hostname')"
+if [[ -z "${bridge_hostname}" ]]; then
+  bashio::exit.nok "bridge_hostname is required (from Check My Solar setup)"
+fi
 export BRIDGE_HOSTNAME="${bridge_hostname}"
-echo "127.0.0.1 ${bridge_hostname}" >> /etc/hosts
+
+# Token tunnels dial the origin URL host (bridge-….modbus.internal). In docker-compose that name is a
+# network alias; here we map it to loopback. cloudflared is a static Go binary — without nsswitch.conf,
+# Go skips /etc/hosts on musl/Alpine and only queries DNS (see golang/go#35305).
+if ! grep -qwF "${bridge_hostname}" /etc/hosts; then
+  printf '127.0.0.1 %s\n::1 %s\n' "${bridge_hostname}" "${bridge_hostname}" >> /etc/hosts
+fi
+bashio::log.info "Tunnel origin hostname ${bridge_hostname} -> 127.0.0.1 (/etc/hosts)"
 
 bashio::log.info "Starting cloudflared tunnel"
 cloudflared tunnel --metrics 127.0.0.1:60123 --no-autoupdate run --token "${TUNNEL_TOKEN}" &

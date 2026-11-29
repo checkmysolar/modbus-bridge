@@ -56,7 +56,11 @@ See also: [Modbus bridge guide](https://checkmy.solar/docs/using-the-app/modbus-
 ### Tunnel or auth errors
 
 - Re-copy tokens from Check My Solar; expired tunnel tokens must be reissued.
-- Ensure **bridge hostname** matches the value shown in the app setup flow.
+- Ensure **bridge hostname** matches the value shown in the app setup flow (not the Home Assistant container name).
+
+### Tunnel shows origin host not found / unreachable
+
+The tunnel origin is `http://bridge-….modbus.internal:8080`. Cloudflared must resolve that name to the bridge on loopback inside the container. The app adds that mapping to `/etc/hosts` at startup. If you still see resolution errors on an older image, rebuild or update to an image that includes `hosts: files dns` in `/etc/nsswitch.conf` (required for cloudflared on Alpine).
 
 ### Updates
 

@@ -24,7 +24,8 @@ RUN \
   && curl -fsSL -o /usr/bin/cloudflared \
     "https://github.com/cloudflare/cloudflared/releases/download/${CLOUDFLARED_VERSION}/cloudflared-linux-${cf_arch}" \
   && chmod +x /usr/bin/cloudflared \
-  && apk add --no-cache nodejs=~24
+  && apk add --no-cache nodejs=~24 \
+  && printf 'hosts: files dns\n' > /etc/nsswitch.conf
 
 COPY --from=bridge /app /app
 
