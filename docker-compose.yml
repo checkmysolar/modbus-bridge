@@ -56,7 +56,7 @@ services:
       retries: 3
 
   cloudflared:
-    image: cloudflare/cloudflared:2026.11.2
+    image: cloudflare/cloudflared:2026.12.2
     restart: unless-stopped
     read_only: true
     tmpfs:
@@ -65,7 +65,7 @@ services:
       - no-new-privileges:true
     cap_drop:
       - ALL
-    command: tunnel --metrics 127.0.0.1:60123 --no-autoupdate run --token ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
+    command: tunnel --post-quantum --metrics 127.0.0.1:60123 --no-autoupdate run --token ${TUNNEL_TOKEN:?TUNNEL_TOKEN is required}
     healthcheck:
       test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:60123", "ready"]
       interval: 30s
